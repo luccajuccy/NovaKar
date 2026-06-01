@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}{{ filename }}{% endblock %}
+
+{% block head %}
+<style>
+    /* Viewer-specific styles */
+    .viewer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+    }
+    .viewer-header h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #fff;
+        max-width: 70%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .viewer-header .viewer-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    /* PDF Embed */
+    .pdf-container {
+        width: 100%;
+        height: calc(100vh - 180px);
+        min-height: 600px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: #222;
+    }
+    .pdf-container iframe,
+    .pdf-container embed,
+    .pdf-container object {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    /* Text Content */
+    .text-viewer {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px 28px;
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: 0.82rem;
+        line-height: 1.7;
+        color: var(--text-main);
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-x: auto;
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+    }
+
+    /* Markdown Content */
+    .md-viewer {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 32px 36px;
+        max-height: calc(100vh - 200px);
+        overflow-y: auto;
+        color: var(--text-main);
+        line-height: 1.75;
+    }
+    .md-viewer h1, .md-viewer h2, .md-viewer h3,
+    .md-viewer h4, .md-viewer h5, .md-viewer h6 {
+        color: #fff;
+        margin: 20px 0 10px;
+        font-weight: 700;
+    }
+    .md-viewer h1 {
+        font-size: 1.5rem;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--red-primary);
+    }
+    .md-viewer h2 {
+        font-size: 1.25rem;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+    }
+    .md-viewer h3 { font-size: 1.1rem; }
+    .md-viewer p {
+        margin: 10px 0;
+    }
+    .md-viewer strong {
+        color: var(--red-light);
+    }
+    .md-viewer code {
+        background: var(--bg-input);
+        padding: 2px 6px;
+        border-radius: 2px;
+        font-family: 'Consolas', monospace;
+        font-size: 0.82rem;
+    }
+    .md-viewer pre {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 20px;
+        overflow-x: auto;
+        margin: 14px 0;
+    }
+    .md-viewer pre code {
+        background: none;
+        padding: 0;
+    }
+    .md-viewer hr {
+        border: none;
+        height: 1px;
+        background: var(--border);
+        margin: 20px 0;
+    }
+    .md-viewer li {
+        margin: 4px 0;
+        margin-left: 20px;
+    }
+    .md-viewer em {
+        color: var(--text-secondary);
+    }
+
+    /* Image Viewer */
+    .image-viewer {
+        text-align: center;
+        padding: 24px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        max-height: calc(100vh - 200px);
+        overflow: auto;
+    }
+    .image-viewer img {
+        max-width: 100%;
+        max-height: 80vh;
+        border-radius: var(--radius);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Unsupported */
+    .unsupported-viewer {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    .unsupported-viewer .unsupported-icon {
+        font-size: 3rem;
+        margin-bottom: 14px;
+        opacity: 0.3;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="viewer-header">
+    <h2>{{ filename }}</h2>
+    <div class="viewer-actions">
+        <a href="{{ url_for('search.download_file', path=filepath) }}" class="btn btn-secondary btn-sm">⬇ Download</a>
+        <a href="{{ url_for('search.index') }}" class="btn btn-secondary btn-sm">← Voltar</a>
+    </div>
+</div>
+
+{% if file_type == 'pdf' %}
+<!-- PDF Viewer -->
+<div class="pdf-container">
+    <iframe src="{{ url_for('search.raw_file', path=filepath) }}#toolbar=1&navpanes=1" type="application/pdf">
+        <p>Seu navegador não suporta PDF embutido.
+        <a href="{{ url_for('search.download_file', path=filepath) }}">Baixar PDF</a></p>
+    </iframe>
+</div>
+
+{% elif file_type == 'image' %}
+<!-- Image Viewer -->
+<div class="image-viewer">
+    <img src="{{ url_for('search.raw_file', path=filepath) }}" alt="{{ filename }}">
+</div>
+
+{% elif file_type == 'markdown' %}
+<!-- Markdown Viewer (convertido para HTML) -->
+<div class="md-viewer">
+    {{ content|safe }}
+</div>
+
+{% elif file_type == 'text' %}
+<!-- Text Viewer -->
+<div class="text-viewer">{{ content|safe }}</div>
+
+{% elif file_type == 'unsupported' %}
+<!-- Unsupported -->
+<div class="unsupported-viewer">
+    <div class="unsupported-icon">📎</div>
+    <h3 style="color: var(--text-muted); margin-bottom: 10px;">Visualização não disponível</h3>
+    <p style="color: var(--text-muted); font-size: 0.85rem;">
+        Este tipo de arquivo não pode ser visualizado no navegador.
+    </p>
+    <a href="{{ url_for('search.download_file', path=filepath) }}" class="btn btn-primary" style="margin-top: 20px;">⬇ Baixar Arquivo</a>
+</div>
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Kar Multimarcas · Histórico do Veículo)</title>
+    <style>
+        /* Reset e base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e5e5e5;
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px;
+        }
+
+        /* Folha A4 simulada – completamente clean */
+        .ficha {
+            max-width: 210mm;
+            width: 100%;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            padding: 15mm 12mm 10mm 12mm;
+            /* margem interna para impressão */
+            border: 1px solid #ccc;
+        }
+
+        /* Cabeçalho simples */
+        .cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 2px solid #111;
+            padding-bottom: 5px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .cabecalho h2 {
+            font-size: 24px;
+            letter-spacing: -0.5px;
+            color: #000;
+        }
+
+        .cabecalho .ref {
+            font-size: 14px;
+            color: #333;
+            border: 1px solid #333;
+            padding: 4px 10px;
+            border-radius: 0;
+        }
+
+        /* Títulos de seção – apenas linha preta */
+        .secao-titulo {
+            font-weight: 700;
+            font-size: 16px;
+            margin: 22px 0 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 3px;
+        }
+
+        /* Grids de campos – minimalistas */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px 20px;
+        }
+
+        /* Cada campo */
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #444;
+            margin-bottom: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Inputs minimalistas – sem bordas arredondadas exageradas, só o necessário */
+        input,
+        select,
+        textarea {
+            font-family: 'Arial', sans-serif;
+            border: 1px solid #aaa;
+            background: #fff;
+            padding: 8px 8px;
+            font-size: 14px;
+            width: 100%;
+            border-radius: 0;
+            /* zero para economia de tinta (sem sombras) */
+            outline: none;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #000;
+            background: #fcfcfc;
+        }
+
+        /* Radio group na horizontal */
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 6px 12px;
+            border: 1px solid #aaa;
+        }
+
+        .radio-group label {
+            font-weight: normal;
+            text-transform: none;
+            font-size: 14px;
+            color: #000;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Área condicional do proprietário (inicialmente oculta) */
+        .proprietario-dados {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px dashed #333;
+            background: #f6f6f6;
+            display: none;
+        }
+
+        .proprietario-dados.visivel {
+            display: block;
+        }
+
+        /* Observações – área de adição */
+        .obs-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .obs-header input {
+            flex: 1;
+            border-radius: 0;
+        }
+
+        .btn-add {
+            background: white;
+            border: 2px solid black;
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 8px 18px;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        .btn-add:hover {
+            background: #eee;
+        }
+
+        .btn-add:active {
+            background: #ddd;
+        }
+
+        /* Lista de observações */
+        .lista-obs {
+            margin-top: 15px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .obs-item {
+            border-bottom: 1px dotted #aaa;
+            padding: 10px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .obs-item .obs-timestamp {
+            font-size: 10px;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .obs-item .obs-texto {
+            font-size: 14px;
+            color: #111;
+        }
+
+        /* Botão de impressão – apenas na tela */
+        .print-btn-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .btn-print {
+            background: black;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 15px 40px;
+            cursor: pointer;
+            border: 2px solid black;
+            transition: 0.1s;
+            border-radius: 0;
+            letter-spacing: 1px;
+        }
+
+        .btn-print:hover {
+            background: #333;
+        }
+
+        /* Spans de impressão – escondidos na tela */
+        .print-value {
+            display: none;
+        }
+
+        /* ========== ESTILOS DE IMPRESSÃO ========== */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .ficha {
+                max-width: 100%;
+                box-shadow: none;
+                border: none;
+                padding: 10mm 8mm 8mm 8mm;
+            }
+
+            .btn-print,
+            .print-btn-container,
+            .btn-add,
+            .obs-header input,
+            .btn-add,
+            .obs-header {
+                display: none !important;
+            }
+
+            input,
+            select,
+            textarea,
+            .radio-group {
+                display: none !important;
+            }
+
+            .print-value {
+                display: block !important;
+                font-size: 14px;
+                color: #000;
+                border-bottom: 1px dotted #333;
+                padding: 6px 0 2px 0;
+                margin-top: -2px;
+            }
+
+            .campo label {
+                font-size: 10px;
+                color: #222;
+            }
+
+            .secao-titulo {
+                border-bottom: 1.5px solid #000;
+                margin: 20px 0 8px;
+            }
+
+            .proprietario-dados {
+                border: 1px dashed #000;
+                background: none;
+                padding: 8px;
+                display: block;
+                /* sempre visível na impressão, mas o conteúdo vem dos spans */
+            }
+
+            .grid-2,
+            .grid-3 {
+                gap: 10px 15px;
+            }
+
+            .obs-item {
+                border-bottom: 1px dotted #000;
+            }
+
+            .obs-item .obs-timestamp {
+                color: #333;
+            }
+
+            /* Ajuste para radios: mostrar valor através de spans */
+            .radio-group .print-value {
+                display: inline-block !important;
+                border-bottom: none;
+                padding: 0;
+                font-weight: bold;
+            }
+        }
+
+        /* Simplificar para tela */
+        .info-extra {
+            font-size: 12px;
+            color: #555;
+            margin-top: 15px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-btn-container">
+        <button class="btn-print" onclick="window.print()">🖨️ IMPRIMIR FICHA</button>
+    </div>
+
+    <!-- FICHA PRINCIPAL – MINIMALISTA -->
+    <div class="ficha" id="fichaOpala">
+
+        <!-- Cabeçalho simples -->
+        <div class="cabecalho">
+            <h2>NOVAKAR · OPALAS</h2>
+            <div class="ref">Ficha nº <input type="text" value="" placeholder="___/2026"
+                    style="width: 80px; display: inline; border: none; border-bottom: 1px solid #000; background: transparent; font-weight: bold;">
+            </div>
+        </div>
+
+        <!-- SEÇÃO 1: IDENTIFICAÇÃO DO VEÍCULO (grid 3 colunas) -->
+        <div class="secao-titulo">1. Identificação</div>
+        <div class="grid-3">
+            <div class="campo">
+                <label>Ano (fab/modelo)</label>
+                <input type="text" id="ano" placeholder="ex: 1978" value="">
+                <span class="print-value" id="print-ano"></span>
+            </div>
+            <div class="campo">
+                <label>Fabricante</label>
+                <input type="text" id="fabricante" placeholder="Chevrolet" value="Chevrolet">
+                <span class="print-value" id="print-fabricante"></span>
+            </div>
+            <div class="campo">
+                <label>Modelo</label>
+                <input type="text" id="modelo" placeholder="ex: Opala Diplomata" value="">
+                <span class="print-value" id="print-modelo"></span>
+            </div>
+            <div class="campo">
+                <label>Versão / Motor</label>
+                <input type="text" id="versao" placeholder="ex: 4.1 / álcool" value="">
+                <span class="print-value" id="print-versao"></span>
+            </div>
+            <div class="campo">
+                <label>Cor</label>
+                <input type="text" id="cor" placeholder="ex: Azul" value="">
+                <span class="print-value" id="print-cor"></span>
+            </div>
+            <div class="campo">
+                <label>Placa</label>
+                <input type="text" id="placa" placeholder="ABC-1234" value="">
+                <span class="print-value" id="print-placa"></span>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 2: DOCUMENTAÇÃO / KM -->
+        <div class="secao-titulo">2. Documentação</div>
+        <div class="grid-3">
+            <div class="campo">
+                <label>KM rodados</label>
+                <input type="text" id="km" placeholder="ex: 87.432 km" value="">
+                <span class="print-value" id="print-km"></span>
+            </div>
+            <div class="campo">
+                <label>Chassi</label>
+                <input type="text" id="chassi" placeholder="9BG......." value="">
+                <span class="print-value" id="print-chassi"></span>
+            </div>
+            <div class="campo">
+                <label>Renavam</label>
+                <input type="text" id="renavam" placeholder="123456789" value="">
+                <span class="print-value" id="print-renavam"></span>
+            </div>
+        </div>
+
+        <!-- Motor cadastrado corretamente? (radio) -->
+        <div style="margin: 15px 0 5px;">
+            <div class="campo" style="max-width: 350px;">
+                <label>Motor cadastrado corretamente?</label>
+                <div class="radio-group" id="grupoMotor">
+                    <label><input type="radio" name="motorOk" value="Sim" checked> Sim</label>
+                    <label><input type="radio" name="motorOk" value="Não"> Não</label>
+                </div>
+                <!-- span de impressão para os dois radios -->
+                <span class="print-value" id="print-motorOk">Sim</span>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: PROPRIEDADE -->
+        <div class="secao-titulo">3. Propriedade</div>
+        <div class="campo" style="max-width: 400px; margin-bottom: 10px;">
+            <label>Em nome da NovaKar?</label>
+            <div class="radio-group" id="grupoNovaKar">
+                <label><input type="radio" name="novaKar" value="Sim" id="novaKarSim" checked> Sim</label>
+                <label><input type="radio" name="novaKar" value="Não" id="novaKarNao"> Não</label>
+            </div>
+            <span class="print-value" id="print-novaKar">Sim</span>
+        </div>
+
+        <!-- Dados do proprietário (aparece se "Não" for selecionado) -->
+        <div class="proprietario-dados" id="dadosProprietario">
+            <div class="grid-2">
+                <div class="campo">
+                    <label>Nome do proprietário</label>
+                    <input type="text" id="propNome" placeholder="Nome completo" value="">
+                    <span class="print-value" id="print-propNome"></span>
+                </div>
+                <div class="campo">
+                    <label>Telefone</label>
+                    <input type="text" id="propFone" placeholder="(11) 99999-9999" value="">
+                    <span class="print-value" id="print-propFone"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 4: FLUXO DE ENTRADA/SAÍDA -->
+        <div class="secao-titulo">4. Fluxo atual</div>
+        <div class="grid-2">
+            <div class="campo">
+                <label>Entrada ou Saída?</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="fluxo" value="Entrada" checked> Entrada</label>
+                    <label><input type="radio" name="fluxo" value="Saída"> Saída</label>
+                </div>
+                <span class="print-value" id="print-fluxo">Entrada</span>
+            </div>
+            <div class="campo">
+                <label>Data / hora de chegada</label>
+                <input type="text" id="dataChegada" placeholder="12/03/2026 14:30" value="">
+                <span class="print-value" id="print-dataChegada"></span>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 10px;">
+            <div class="campo">
+                <label>Quem trouxe (nome)</label>
+                <input type="text" id="trouxeNome" placeholder="Nome do antigo proprietário" value="">
+                <span class="print-value" id="print-trouxeNome"></span>
+            </div>
+            <div class="campo">
+                <label>Telefone do antigo proprietário</label>
+                <input type="text" id="trouxeFone" placeholder="(11) 98888-7777" value="">
+                <span class="print-value" id="print-trouxeFone"></span>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 5: OBSERVAÇÕES com botão + e lista -->
+        <div class="secao-titulo">5. Observações <span
+                style="font-weight: normal; font-size: 12px; margin-left: 10px;">(as mais recentes primeiro)</span>
+        </div>
+
+        <!-- Campo de adicionar observação -->
+        <div class="obs-header">
+            <input type="text" id="novaObsTexto" placeholder="Digite uma observação...">
+            <button class="btn-add" id="addObsBtn">+ ADICIONAR</button>
+        </div>
+
+        <!-- Lista de observações -->
+        <div id="listaObservacoes" class="lista-obs">
+            <!-- Itens serão inseridos dinamicamente via js -->
+        </div>
+
+        <!-- RODAPÉ CORRIGIDO: Nova Kar Multimarcas LTDA e data/hora -->
+        <div class="info-extra"
+            style="margin-top: 25px; border-top: 1px solid #aaa; padding-top: 10px; text-align: left; font-size: 11px; color: #333;">
+            <span style="font-weight: bold;">Nova Kar Multimarcas LTDA</span> · Ficha gerada em: <span
+                id="dataAtual"></span>
+        </div>
+
+    </div> <!-- fim .ficha -->
+
+    <div class="print-btn-container" style="margin-top: 5px;">
+        <button class="btn-print" onclick="window.print()">🖨️ IMPRIMIR FICHA</button>
+    </div>
+
+    <script>
+        (function () {
+            // ---------- FUNÇÕES PARA ATUALIZAR SPANS (impressão) ----------
+            function atualizarSpans() {
+                // Mapeamento input -> span
+                const mapa = [
+                    'ano', 'fabricante', 'modelo', 'versao', 'cor', 'placa',
+                    'km', 'chassi', 'renavam', 'propNome', 'propFone',
+                    'dataChegada', 'trouxeNome', 'trouxeFone'
+                ];
+                mapa.forEach(id => {
+                    const input = document.getElementById(id);
+                    const span = document.getElementById('print-' + id);
+                    if (input && span) {
+                        span.textContent = input.value.trim() || '—';
+                    }
+                });
+
+                // Motor Ok (radio)
+                const motorSim = document.querySelector('input[name="motorOk"]:checked');
+                const spanMotor = document.getElementById('print-motorOk');
+                if (motorSim && spanMotor) spanMotor.textContent = motorSim.value;
+
+                // NovaKar radio
+                const novaKarSel = document.querySelector('input[name="novaKar"]:checked');
+                const spanNovaKar = document.getElementById('print-novaKar');
+                if (novaKarSel && spanNovaKar) spanNovaKar.textContent = novaKarSel.value;
+
+                // Fluxo radio
+                const fluxoSel = document.querySelector('input[name="fluxo"]:checked');
+                const spanFluxo = document.getElementById('print-fluxo');
+                if (fluxoSel && spanFluxo) spanFluxo.textContent = fluxoSel.value;
+
+                // Data atual no rodapé
+                const hoje = new Date();
+                const dataStr = hoje.toLocaleDateString('pt-BR') + ' ' + hoje.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                document.getElementById('dataAtual').textContent = dataStr;
+            }
+
+            // Chama sempre que um input muda
+            document.querySelectorAll('input, select, textarea').forEach(el => {
+                el.addEventListener('input', atualizarSpans);
+                el.addEventListener('change', atualizarSpans);
+            });
+
+            // ---------- MOSTRAR/ESCONDER DADOS DO PROPRIETÁRIO ----------
+            const simRadio = document.getElementById('novaKarSim');
+            const naoRadio = document.getElementById('novaKarNao');
+            const divProprietario = document.getElementById('dadosProprietario');
+
+            function toggleProprietario() {
+                if (naoRadio.checked) {
+                    divProprietario.classList.add('visivel');
+                } else {
+                    divProprietario.classList.remove('visivel');
+                }
+                atualizarSpans();
+            }
+
+            simRadio.addEventListener('change', toggleProprietario);
+            naoRadio.addEventListener('change', toggleProprietario);
+            toggleProprietario(); // inicial
+
+            // ---------- GERENCIAMENTO DE OBSERVAÇÕES (minimalista) ----------
+            let observacoes = [];  // array de { timestamp, texto }
+
+            function renderizarObs() {
+                const container = document.getElementById('listaObservacoes');
+                container.innerHTML = ''; // limpa
+
+                // Ordenar mais recentes primeiro (timestamp decrescente)
+                const sorted = [...observacoes].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                sorted.forEach(obs => {
+                    const div = document.createElement('div');
+                    div.className = 'obs-item';
+                    const dataObj = new Date(obs.timestamp);
+                    const dataFormatada = dataObj.toLocaleDateString('pt-BR') + ' ' + dataObj.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    div.innerHTML = `
+                    <div class="obs-timestamp">📌 ${dataFormatada}</div>
+                    <div class="obs-texto">${obs.texto.replace(/</g, '&lt;')}</div>
+                `;
+                    container.appendChild(div);
+                });
+            }
+
+            document.getElementById('addObsBtn').addEventListener('click', function () {
+                const inputObs = document.getElementById('novaObsTexto');
+                const texto = inputObs.value.trim();
+                if (texto === '') {
+                    alert('Digite uma observação.');
+                    return;
+                }
+
+                observacoes.push({
+                    timestamp: new Date().toISOString(),
+                    texto: texto
+                });
+                inputObs.value = ''; // limpa
+                renderizarObs();
+                atualizarSpans(); // não necessário mas sem problemas
+            });
+
+            // Permite adicionar com Enter
+            document.getElementById('novaObsTexto').addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('addObsBtn').click();
+                }
+            });
+
+            // Inicializar com algumas observações fictícias (opcional, mas deixar vazio)
+            // Para manter em branco, deixamos array vazio.
+            // Mas podemos adicionar exemplo comentado:
+            // observacoes.push({ timestamp: new Date(2026,2,10,14,30).toISOString(), texto: "Carro com pintura original" });
+            // renderizarObs();
+
+            // Atualiza spans a cada 1s para garantir data/hora do rodapé
+            setInterval(atualizarSpans, 1000);
+            window.addEventListener('load', function () {
+                atualizarSpans();
+                renderizarObs(); // garante lista vazia ou prévia
+            });
+
+            // Antes de imprimir, garantir spans atualizados
+            window.addEventListener('beforeprint', function () {
+                atualizarSpans();
+            });
+
+        })();
+    </script>
+    <!-- Pequeno aviso minimalista -->
+    <p style="text-align: center; font-size: 12px; color: #555;">Preencha os campos. Clique em "Imprimir" para obter uma
+        ficha limpa, econômica e em preto e branco.</p>
+</body>
+
+</html>

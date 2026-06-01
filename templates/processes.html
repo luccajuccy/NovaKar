@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Processos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Processos</h2>
+    <a href="{{ url_for('processes.new') }}" class="btn btn-primary">+ Novo Processo</a>
+</div>
+
+<!-- Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.total }}</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.em_andamento }}</div>
+        <div class="stat-label">Em Andamento</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.concluido }}</div>
+        <div class="stat-label">Concluídos</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.cancelado }}</div>
+        <div class="stat-label">Cancelados</div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<form class="filter-bar" method="GET" action="{{ url_for('processes.index') }}">
+    <input type="text" name="q" class="form-control" placeholder="Buscar placa, responsável..."
+           value="{{ search }}">
+    <select name="tipo" class="form-control">
+        <option value="">Todos os tipos</option>
+        <option value="compra" {% if tipo_filter == 'compra' %}selected{% endif %}>Compra</option>
+        <option value="venda" {% if tipo_filter == 'venda' %}selected{% endif %}>Venda</option>
+        <option value="vistoria" {% if tipo_filter == 'vistoria' %}selected{% endif %}>Vistoria</option>
+        <option value="manutencao" {% if tipo_filter == 'manutencao' %}selected{% endif %}>Manutenção</option>
+    </select>
+    <select name="status" class="form-control">
+        <option value="">Todos os status</option>
+        <option value="em_andamento" {% if status_filter == 'em_andamento' %}selected{% endif %}>Em Andamento</option>
+        <option value="concluido" {% if status_filter == 'concluido' %}selected{% endif %}>Concluído</option>
+        <option value="cancelado" {% if status_filter == 'cancelado' %}selected{% endif %}>Cancelado</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    {% if search or tipo_filter or status_filter %}
+    <a href="{{ url_for('processes.index') }}" class="btn btn-secondary">Limpar</a>
+    {% endif %}
+</form>
+
+<!-- Tabela -->
+<div class="table-container">
+    {% if processes %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Veículo</th>
+                <th>Tipo</th>
+                <th>Responsável</th>
+                <th>Status</th>
+                <th>Criado em</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in processes %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>
+                    <strong>{{ p.vehicle.placa }}</strong>
+                    <br>
+                    <span style="font-size: 0.72rem; color: var(--text-muted);">{{ p.vehicle.modelo }}</span>
+                </td>
+                <td>{{ p.tipo_display }}</td>
+                <td>{{ p.responsavel or '—' }}</td>
+                <td><span class="badge badge-{{ p.status }}">{{ p.status_display }}</span></td>
+                <td style="font-size: 0.78rem; color: var(--text-muted);">{{ p.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    <div class="actions-cell">
+                        <a href="{{ url_for('processes.edit', process_id=p.id) }}" class="btn btn-secondary btn-sm">Editar</a>
+                        {% if p.status == 'em_andamento' %}
+                        <form method="POST" action="{{ url_for('processes.update_status', process_id=p.id) }}" style="display: inline;">
+                            <input type="hidden" name="status" value="concluido">
+                            <button type="submit" class="btn btn-success btn-sm">Concluir</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('processes.update_status', process_id=p.id) }}" style="display: inline;">
+                            <input type="hidden" name="status" value="cancelado">
+                            <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">⬡</div>
+        <p>Nenhum processo encontrado.</p>
+        <a href="{{ url_for('processes.new') }}" class="btn btn-primary btn-sm" style="margin-top: 14px;">+ Criar Processo</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

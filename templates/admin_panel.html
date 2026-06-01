@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Painel Admin · Usuários{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Painel do Administrador</h2>
+    <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">+ Novo Usuário</a>
+</div>
+
+<!-- Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-card-accent">
+        <div class="stat-icon">👤</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ total_users }}</div>
+            <div class="stat-label">Usuários Cadastrados</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">●</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ active_users }}</div>
+            <div class="stat-label">Ativos</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">○</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ total_users - active_users }}</div>
+            <div class="stat-label">Desativados</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela de Usuários -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuário</th>
+                <th>Nome Completo</th>
+                <th>Função</th>
+                <th>Status</th>
+                <th>Criado em</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr class="{% if not u.active %}row-disabled{% endif %}">
+                <td>{{ u.id }}</td>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>{{ u.nome_completo or '—' }}</td>
+                <td>
+                    <span class="user-role-badge user-role-{{ u.role }}">{{ u.role }}</span>
+                </td>
+                <td>
+                    {% if u.active %}
+                    <span class="badge badge-estoque">Ativo</span>
+                    {% else %}
+                    <span class="badge badge-cancelado">Desativado</span>
+                    {% endif %}
+                </td>
+                <td style="font-size: 0.78rem; color: var(--text-muted);">
+                    {{ u.created_at.strftime('%d/%m/%Y %H:%M') }}
+                </td>
+                <td>
+                    <div class="actions-cell">
+                        <a href="{{ url_for('admin.edit_user', user_id=u.id) }}" class="btn btn-secondary btn-sm">Editar</a>
+                        {% if u.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('admin.toggle_user', user_id=u.id) }}" style="display: inline;">
+                            {% if u.active %}
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Desativar o usuário {{ u.username }}?')">Desativar</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-success btn-sm">Reativar</button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

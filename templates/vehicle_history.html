@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Kar · Ficha do Veículo — {{ vehicle.placa }}</title>
+    <style>
+        /* ── Reset e base ── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #1a1a1a;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px;
+            color: #111;
+        }
+
+        /* ── Barra de ações (tela) ── */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .action-bar .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 22px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            letter-spacing: 0.4px;
+            text-decoration: none;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn-back {
+            background: #333;
+            color: #ccc;
+            border: 1px solid #555;
+        }
+
+        .btn-back:hover {
+            background: #444;
+            color: #fff;
+        }
+
+        .btn-print {
+            background: #c0392b;
+            color: #fff;
+            border: 1px solid #c0392b;
+        }
+
+        .btn-print:hover {
+            background: #a93226;
+        }
+
+        /* ── Folha A4 ── */
+        .ficha {
+            max-width: 210mm;
+            width: 100%;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+            padding: 15mm 12mm 10mm 12mm;
+            border: 1px solid #333;
+        }
+
+        /* ── Cabeçalho ── */
+        .cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            border-bottom: 2px solid #111;
+            padding-bottom: 5px;
+            margin-bottom: 20px;
+        }
+
+        .cabecalho h2 {
+            font-size: 24px;
+            letter-spacing: -0.5px;
+            color: #000;
+        }
+
+        .cabecalho .ref {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            border: 1px solid #333;
+            padding: 4px 10px;
+        }
+
+        /* ── Seções ── */
+        .secao-titulo {
+            font-weight: 700;
+            font-size: 16px;
+            margin: 22px 0 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1.5px solid #000;
+            padding-bottom: 3px;
+        }
+
+        /* ── Grids ── */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px 20px; }
+
+        /* ── Campo ── */
+        .campo { display: flex; flex-direction: column; }
+        .campo label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #444;
+            margin-bottom: 2px;
+            letter-spacing: 0.3px;
+        }
+        .campo .valor {
+            font-size: 14px;
+            color: #111;
+            border-bottom: 1px dotted #aaa;
+            padding: 6px 0 2px 0;
+            min-height: 25px;
+        }
+
+        /* ── Proprietário ── */
+        .proprietario-dados {
+            margin-top: 15px;
+            padding: 12px;
+            border: 1px dashed #333;
+            background: #f6f6f6;
+        }
+
+        /* ── Observações ── */
+        .obs-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .obs-form input {
+            flex: 1;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #aaa;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .obs-form input:focus {
+            border-color: #000;
+        }
+
+        .obs-form button {
+            background: white;
+            border: 2px solid black;
+            color: black;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 8px 18px;
+            cursor: pointer;
+        }
+
+        .obs-form button:hover { background: #eee; }
+
+        .lista-obs {
+            margin-top: 10px;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+
+        .obs-item {
+            border-bottom: 1px dotted #aaa;
+            padding: 10px 0;
+        }
+
+        .obs-item .obs-meta {
+            font-size: 10px;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .obs-item .obs-texto {
+            font-size: 14px;
+            color: #111;
+        }
+
+        /* ── Status Badge ── */
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .status-estoque { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .status-vendido { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+        .status-em_vistoria { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+        .status-em_manutencao { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+
+        /* ── Rodapé ── */
+        .ficha-footer {
+            margin-top: 25px;
+            border-top: 1px solid #aaa;
+            padding-top: 10px;
+            text-align: left;
+            font-size: 11px;
+            color: #333;
+        }
+
+        .ficha-footer strong { font-weight: bold; }
+
+        /* ========== IMPRESSÃO — Preto & Branco, Tema Claro ========== */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .action-bar {
+                display: none !important;
+            }
+
+            .ficha {
+                max-width: 100%;
+                box-shadow: none;
+                border: none;
+                padding: 10mm 8mm 8mm 8mm;
+            }
+
+            .cabecalho {
+                border-bottom: 2px solid #000;
+            }
+
+            .secao-titulo {
+                border-bottom: 1.5px solid #000;
+                margin: 20px 0 8px;
+            }
+
+            .campo label {
+                font-size: 10px;
+                color: #222;
+            }
+
+            .campo .valor {
+                border-bottom: 1px dotted #333;
+                color: #000;
+            }
+
+            .proprietario-dados {
+                border: 1px dashed #000;
+                background: none;
+            }
+
+            .status-badge {
+                background: none !important;
+                border: 1px solid #000 !important;
+                color: #000 !important;
+            }
+
+            .obs-form {
+                display: none !important;
+            }
+
+            .obs-item {
+                border-bottom: 1px dotted #000;
+            }
+
+            .obs-item .obs-meta {
+                color: #333;
+            }
+
+            .grid-2, .grid-3 {
+                gap: 10px 15px;
+            }
+
+            .ficha-footer {
+                border-top: 1px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra de ações (só na tela) -->
+    <div class="action-bar">
+        <a href="{{ url_for('vehicles.index') }}" class="btn btn-back">← Voltar</a>
+        <button class="btn btn-print" onclick="window.print()">🖨️ IMPRIMIR FICHA</button>
+        <a href="{{ url_for('vehicles.edit', vehicle_id=vehicle.id) }}" class="btn btn-back">Editar Veículo</a>
+    </div>
+
+    <!-- FICHA DO VEÍCULO — A4 -->
+    <div class="ficha">
+
+        <!-- Cabeçalho -->
+        <div class="cabecalho">
+            <h2>NOVA KAR · FICHA DO VEÍCULO</h2>
+            <div class="ref">Ficha nº {{ vehicle.numero_ficha or '___/____' }}</div>
+        </div>
+
+        <!-- Status Atual -->
+        <div style="margin-bottom: 15px;">
+            <span class="status-badge status-{{ vehicle.status }}">{{ vehicle.status_display }}</span>
+            <span style="margin-left: 8px; font-size: 12px; color: #555;">
+                Fluxo: {{ 'Entrada' if vehicle.fluxo == 'entrada' else 'Saída' }}
+            </span>
+        </div>
+
+        <!-- SEÇÃO 1: IDENTIFICAÇÃO -->
+        <div class="secao-titulo">1. Identificação</div>
+        <div class="grid-3">
+            <div class="campo">
+                <label>Ano (fab/modelo)</label>
+                <div class="valor">{{ vehicle.ano or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Fabricante</label>
+                <div class="valor">{{ vehicle.fabricante or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Modelo</label>
+                <div class="valor">{{ vehicle.modelo or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Versão / Motor</label>
+                <div class="valor">{{ vehicle.versao_motor or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Cor</label>
+                <div class="valor">{{ vehicle.cor or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Placa</label>
+                <div class="valor"><strong>{{ vehicle.placa or '—' }}</strong></div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 2: DOCUMENTAÇÃO -->
+        <div class="secao-titulo">2. Documentação</div>
+        <div class="grid-3">
+            <div class="campo">
+                <label>KM Rodados</label>
+                <div class="valor">{{ vehicle.km or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Chassi</label>
+                <div class="valor">{{ vehicle.chassi or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Renavam</label>
+                <div class="valor">{{ vehicle.renavam or '—' }}</div>
+            </div>
+        </div>
+        <div style="margin-top: 10px;">
+            <div class="campo" style="max-width: 350px;">
+                <label>Motor cadastrado corretamente?</label>
+                <div class="valor">{{ 'Sim' if vehicle.motor_cadastrado_ok else 'Não' }}</div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 3: PROPRIEDADE -->
+        <div class="secao-titulo">3. Propriedade</div>
+        <div class="campo" style="max-width: 400px; margin-bottom: 10px;">
+            <label>Em nome da Nova Kar?</label>
+            <div class="valor">{{ 'Sim' if vehicle.em_nome_novakar else 'Não' }}</div>
+        </div>
+        {% if not vehicle.em_nome_novakar %}
+        <div class="proprietario-dados">
+            <div class="grid-2">
+                <div class="campo">
+                    <label>Nome do Proprietário</label>
+                    <div class="valor">{{ vehicle.proprietario_nome or '—' }}</div>
+                </div>
+                <div class="campo">
+                    <label>Telefone</label>
+                    <div class="valor">{{ vehicle.proprietario_telefone or '—' }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SEÇÃO 4: FLUXO -->
+        <div class="secao-titulo">4. Fluxo Atual</div>
+        <div class="grid-2">
+            <div class="campo">
+                <label>Entrada ou Saída</label>
+                <div class="valor">{{ 'Entrada' if vehicle.fluxo == 'entrada' else 'Saída' }}</div>
+            </div>
+            <div class="campo">
+                <label>Data/Hora de Chegada</label>
+                <div class="valor">{{ vehicle.data_chegada or '—' }}</div>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-top: 10px;">
+            <div class="campo">
+                <label>Quem trouxe (nome)</label>
+                <div class="valor">{{ vehicle.trouxe_nome or '—' }}</div>
+            </div>
+            <div class="campo">
+                <label>Telefone</label>
+                <div class="valor">{{ vehicle.trouxe_telefone or '—' }}</div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 5: OBSERVAÇÕES -->
+        <div class="secao-titulo">5. Observações
+            <span style="font-weight: normal; font-size: 12px; margin-left: 10px;">(as mais recentes primeiro)</span>
+        </div>
+
+        <!-- Formulário de adicionar observação -->
+        <form class="obs-form" method="POST" action="{{ url_for('vehicles.add_observation', vehicle_id=vehicle.id) }}">
+            <input type="text" name="texto" placeholder="Digite uma observação..." required>
+            <button type="submit">+ ADICIONAR</button>
+        </form>
+
+        <!-- Lista de observações -->
+        <div class="lista-obs">
+            {% if observations %}
+                {% for obs in observations %}
+                <div class="obs-item">
+                    <div class="obs-meta">
+                        📌 {{ obs.created_at.strftime('%d/%m/%Y %H:%M') }}
+                        — por <strong>{{ obs.user.username }}</strong>
+                    </div>
+                    <div class="obs-texto">{{ obs.texto }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="font-size: 13px; color: #888; padding: 10px 0;">Nenhuma observação registrada.</p>
+            {% endif %}
+        </div>
+
+        <!-- Rodapé -->
+        <div class="ficha-footer">
+            <strong>Nova Kar Multimarcas LTDA</strong> · Ficha gerada em: <span id="dataAtual"></span>
+        </div>
+
+    </div>
+
+    <!-- Botão de impressão inferior -->
+    <div class="action-bar">
+        <button class="btn btn-print" onclick="window.print()">🖨️ IMPRIMIR FICHA</button>
+    </div>
+
+    <script>
+        // Data/hora atual no rodapé
+        function updateDate() {
+            var now = new Date();
+            var str = now.toLocaleDateString('pt-BR') + ' ' +
+                      now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('dataAtual').textContent = str;
+        }
+        updateDate();
+        setInterval(updateDate, 60000);
+    </script>
+</body>
+</html>

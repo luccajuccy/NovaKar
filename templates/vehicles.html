@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Veículos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Veículos</h2>
+    <a href="{{ url_for('vehicles.new') }}" class="btn btn-primary">+ Novo Veículo</a>
+</div>
+
+<!-- Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.total }}</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.estoque }}</div>
+        <div class="stat-label">Em Estoque</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.em_vistoria }}</div>
+        <div class="stat-label">Em Vistoria</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.em_manutencao }}</div>
+        <div class="stat-label">Em Manutenção</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ counts.vendido }}</div>
+        <div class="stat-label">Vendidos</div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<form class="filter-bar" method="GET" action="{{ url_for('vehicles.index') }}">
+    <input type="text" name="q" class="form-control" placeholder="Buscar placa, modelo, cor..."
+           value="{{ search }}">
+    <select name="status" class="form-control">
+        <option value="">Todos os status</option>
+        <option value="estoque" {% if status_filter == 'estoque' %}selected{% endif %}>Em Estoque</option>
+        <option value="em_vistoria" {% if status_filter == 'em_vistoria' %}selected{% endif %}>Em Vistoria</option>
+        <option value="em_manutencao" {% if status_filter == 'em_manutencao' %}selected{% endif %}>Em Manutenção</option>
+        <option value="vendido" {% if status_filter == 'vendido' %}selected{% endif %}>Vendido</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    {% if search or status_filter %}
+    <a href="{{ url_for('vehicles.index') }}" class="btn btn-secondary">Limpar</a>
+    {% endif %}
+</form>
+
+<!-- Tabela -->
+<div class="table-container">
+    {% if vehicles %}
+    <table>
+        <thead>
+            <tr>
+                <th>Placa</th>
+                <th>Fabricante</th>
+                <th>Modelo</th>
+                <th>Ano</th>
+                <th>Cor</th>
+                <th>KM</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vehicles %}
+            <tr>
+                <td><strong>{{ v.placa }}</strong></td>
+                <td>{{ v.fabricante }}</td>
+                <td>{{ v.modelo }}</td>
+                <td>{{ v.ano }}</td>
+                <td>{{ v.cor }}</td>
+                <td>{{ v.km }}</td>
+                <td><span class="badge badge-{{ v.status }}">{{ v.status_display }}</span></td>
+                <td>
+                    <div class="actions-cell">
+                        <a href="{{ url_for('vehicles.edit', vehicle_id=v.id) }}" class="btn btn-secondary btn-sm">Editar</a>
+                        <a href="{{ url_for('vehicles.history', vehicle_id=v.id) }}" class="btn btn-secondary btn-sm">Ficha</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">▣</div>
+        <p>Nenhum veículo encontrado.</p>
+        <a href="{{ url_for('vehicles.new') }}" class="btn btn-primary btn-sm" style="margin-top: 14px;">+ Cadastrar Veículo</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

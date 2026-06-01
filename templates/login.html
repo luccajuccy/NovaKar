@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Kar · Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-box">
+            <div class="login-brand">
+                <h1>Nova Kar</h1>
+                <p>Opalas &amp; Clássicos</p>
+            </div>
+            <div class="login-divider"></div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-container" style="margin-bottom: 20px;">
+                    {% for category, message in messages %}
+                    <div class="flash-msg {{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" name="username" class="form-control"
+                           placeholder="Digite seu usuário" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           placeholder="Digite sua senha" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+            </form>
+
+            <p style="text-align: center; font-size: 0.65rem; color: #555; margin-top: 24px; letter-spacing: 0.5px;">
+                SISTEMA INTERNO · ACESSO RESTRITO
+            </p>
+        </div>
+    </div>
+</body>
+</html>

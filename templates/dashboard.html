@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Dashboard</h2>
+    <span class="breadcrumb">Nova Kar · Painel</span>
+</div>
+
+<!-- Cards de Estatísticas -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon">▣</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.vehicles_total }}</div>
+            <div class="stat-label">Veículos Total</div>
+        </div>
+    </div>
+    <div class="stat-card stat-card-accent">
+        <div class="stat-icon">●</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.vehicles_estoque }}</div>
+            <div class="stat-label">Em Estoque</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">◎</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.vehicles_vistoria }}</div>
+            <div class="stat-label">Em Vistoria</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⚙</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.vehicles_manutencao }}</div>
+            <div class="stat-label">Em Manutenção</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.vehicles_vendido }}</div>
+            <div class="stat-label">Vendidos</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">⬡</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.processes_andamento }}</div>
+            <div class="stat-label">Processos Ativos</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">◆</div>
+        <div class="stat-body">
+            <div class="stat-value">{{ stats.processes_concluido }}</div>
+            <div class="stat-label">Concluídos</div>
+        </div>
+    </div>
+</div>
+
+<!-- Grid: conteúdo lado a lado -->
+<div class="dashboard-grid">
+    <!-- Coluna principal -->
+    <div>
+        {% if current_user.role == 'admin' and recent_logs %}
+        <!-- Atividades Recentes (SOMENTE ADMIN) -->
+        <div class="dashboard-card">
+            <div class="section-title">
+                <span>Atividades Recentes</span>
+                <a href="{{ url_for('admin.logs') }}" class="btn btn-secondary btn-sm" style="float: right;">Ver todos →</a>
+            </div>
+            <ul class="recent-list">
+                {% for log in recent_logs %}
+                <li>
+                    <div>
+                        <span class="log-action">{{ log.action }}</span>
+                        <span>{{ log.details }}</span>
+                    </div>
+                    <span class="log-time">
+                        {% if log.user %}{{ log.user.username }}{% else %}sistema{% endif %}
+                        · {{ log.created_at.strftime('%d/%m %H:%M') }}
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <!-- Resumo para operadores -->
+        <div class="dashboard-card">
+            <div class="section-title">Resumo</div>
+            <div class="welcome-block">
+                <p>Bem-vindo ao sistema de gestão da <strong>Nova Kar</strong>.</p>
+                <p>Use o menu lateral para acessar veículos e processos.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Últimos Veículos -->
+    <div class="dashboard-card">
+        <div class="section-title">Últimos Veículos</div>
+        {% if recent_vehicles %}
+        <ul class="recent-list">
+            {% for v in recent_vehicles %}
+            <li>
+                <div>
+                    <strong>{{ v.placa }}</strong>
+                    <br>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">
+                        {{ v.fabricante }} {{ v.modelo }} {{ v.ano }}
+                    </span>
+                </div>
+                <span class="badge badge-{{ v.status }}">{{ v.status_display }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <div style="margin-top: 14px;">
+            <a href="{{ url_for('vehicles.index') }}" class="btn btn-secondary btn-sm">Ver todos →</a>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 30px;">
+            <p>Nenhum veículo cadastrado.</p>
+            <a href="{{ url_for('vehicles.new') }}" class="btn btn-primary btn-sm" style="margin-top: 10px;">+ Cadastrar</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

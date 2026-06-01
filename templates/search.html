@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Busca de Documentos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Busca de Documentos</h2>
+    <span class="breadcrumb">Área de Trabalho · Busca Recursiva</span>
+</div>
+
+<!-- Barra de Busca -->
+<div class="search-bar">
+    <form method="GET" action="{{ url_for('search.index') }}" class="search-form">
+        <div class="search-input-wrapper">
+            <span class="search-icon">⌕</span>
+            <input type="text" name="q" value="{{ query }}" class="search-input"
+                   placeholder="Buscar por nome, pasta ou conteúdo..." autofocus autocomplete="off">
+        </div>
+        <select name="type" class="form-control search-type-select">
+            <option value="">Todos os tipos</option>
+            <option value="pdf" {% if file_type_filter == 'pdf' %}selected{% endif %}>📄 PDF</option>
+            <option value="text" {% if file_type_filter == 'text' %}selected{% endif %}>📝 Texto</option>
+            <option value="markdown" {% if file_type_filter == 'markdown' %}selected{% endif %}>📋 Markdown</option>
+            <option value="image" {% if file_type_filter == 'image' %}selected{% endif %}>🖼️ Imagem</option>
+            <option value="document" {% if file_type_filter == 'document' %}selected{% endif %}>📃 Documento</option>
+            <option value="spreadsheet" {% if file_type_filter == 'spreadsheet' %}selected{% endif %}>📊 Planilha</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+</div>
+
+<!-- Cards de tipos rápidos -->
+{% if type_counts %}
+<div class="search-type-cards">
+    {% for type_key, count in type_counts.items() %}
+    <a href="{{ url_for('search.index', type=type_key) }}" class="search-type-card {% if file_type_filter == type_key %}active{% endif %}">
+        <span class="type-count">{{ count }}</span>
+        <span class="type-label">{{ type_key|upper }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Info -->
+{% if searched %}
+<div class="search-info">
+    <span>{{ total }} resultado{% if total != 1 %}s{% endif %} encontrado{% if total != 1 %}s{% endif %}
+    {% if query %} para <strong>"{{ query }}"</strong>{% endif %}
+    {% if file_type_filter %} · tipo: <strong>{{ file_type_filter }}</strong>{% endif %}
+    </span>
+    {% if query or file_type_filter %}
+    <a href="{{ url_for('search.index') }}" class="btn btn-secondary btn-sm">Limpar filtros</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="search-info">
+    <span>Últimos 50 arquivos modificados na Área de Trabalho</span>
+</div>
+{% endif %}
+
+<!-- Resultados -->
+{% if results %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30px;"></th>
+                <th>Nome</th>
+                <th>Pasta</th>
+                <th>Tipo</th>
+                <th>Tamanho</th>
+                <th>Modificado</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for file in results %}
+            <tr>
+                <td style="text-align: center; font-size: 1rem;">{{ file.type_info.icon }}</td>
+                <td>
+                    <strong class="file-name">{{ file.filename }}</strong>
+                </td>
+                <td>
+                    <span class="file-folder">{{ file.folder or 'Raiz' }}</span>
+                </td>
+                <td>
+                    <span class="badge badge-{{ file.type }}">{{ file.ext }}</span>
+                </td>
+                <td style="font-size: 0.78rem; color: var(--text-muted);">{{ file.size_display }}</td>
+                <td style="font-size: 0.78rem; color: var(--text-muted);">
+                    {{ file.modified.strftime('%d/%m/%Y %H:%M') }}
+                </td>
+                <td>
+                    <div class="actions-cell">
+                        {% if file.type_info.viewable %}
+                        <a href="{{ url_for('search.view_file', path=file.full_path) }}" class="btn btn-primary btn-sm" target="_blank">Abrir</a>
+                        {% endif %}
+                        <a href="{{ url_for('search.download_file', path=file.full_path) }}" class="btn btn-secondary btn-sm">Baixar</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">⌕</div>
+    <p>Nenhum documento encontrado.</p>
+    {% if query or file_type_filter %}
+    <p style="font-size: 0.78rem; margin-top: 6px;">Tente outra palavra-chave ou remova os filtros.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

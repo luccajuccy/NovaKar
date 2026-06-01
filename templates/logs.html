@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Logs de Atividade{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Logs de Atividade</h2>
+    <span class="breadcrumb">Últimas 100 atividades</span>
+</div>
+
+<div class="table-container">
+    {% if logs %}
+    <table>
+        <thead>
+            <tr>
+                <th>Data/Hora</th>
+                <th>Usuário</th>
+                <th>Ação</th>
+                <th>Detalhes</th>
+                <th>IP</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="white-space: nowrap; font-size: 0.78rem; color: var(--text-muted);">
+                    {{ log.created_at.strftime('%d/%m/%Y %H:%M:%S') }}
+                </td>
+                <td>
+                    {% if log.user %}
+                    <strong>{{ log.user.username }}</strong>
+                    {% else %}
+                    <span style="color: var(--text-muted);">sistema</span>
+                    {% endif %}
+                </td>
+                <td><span class="log-action" style="color: var(--red-light); font-weight: 600;">{{ log.action }}</span></td>
+                <td style="font-size: 0.82rem;">{{ log.details }}</td>
+                <td style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">{{ log.ip_address }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">☰</div>
+        <p>Nenhum log registrado.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
